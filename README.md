@@ -1,135 +1,201 @@
-Python Network Sniffer
+# Network-Sniffer
 
-A lightweight network packet sniffer and live traffic dashboard built with Python and Scapy. This project captures network packets and displays useful information such as source and destination IP addresses, protocols, packet sizes, and real-time traffic statistics.
+A Python-based network packet capture and security monitoring tool built using **Scapy**. It captures live network traffic, analyzes packet metadata, identifies protocols, monitors traffic patterns, and generates alerts for selected suspicious network activities.
 
-Developed as a hands-on cybersecurity learning project using Kali Linux.
+## Features
 
-Features
+### 1. Live Packet Capture
+- Capture real-time network traffic using Scapy.
+- Monitor a specified network interface.
+- Display packet timestamps and sizes.
+- Extract source and destination IP addresses.
+- Extract TCP and UDP port information.
+- Display TCP flags and payload previews.
 
-Basic Packet Sniffer
+### 2. Protocol Detection
+Identify commonly observed network protocols and traffic types:
+- TCP
+- UDP
+- DNS
+- HTTP
+- HTTPS/TLS
+- QUIC
+- ICMP and ICMPv6
+- ARP
+- IPv6
 
-Capture live network packets.
+Protocol identification uses packet headers and available signatures. Port-based classifications do not guarantee the exact application protocol.
 
-Display source and destination IP addresses.
+### 3. DNS Analysis
+- Identify DNS queries and responses.
+- Extract queried domain names.
+- Identify DNS query types.
+- Inspect DNS response codes and answer records.
+- Apply basic heuristics to flag potentially suspicious DNS queries.
 
-Identify TCP, UDP, ICMP, ARP, and other traffic.
+### 4. Security Monitoring and Alerts
+The alert engine monitors selected traffic patterns, including:
+- Possible TCP port scanning.
+- Possible UDP port scanning.
+- High TCP connection-attempt activity.
+- High outbound UDP activity.
+- High outbound packet volume.
+- Incomplete TCP handshakes.
+- Potentially suspicious DNS queries.
 
-Display packet sizes and timestamps.
+Alerts include timestamps, severity, source IP addresses, and descriptions.
 
-Show TCP/UDP source and destination ports.
+These detections use configurable thresholds and basic heuristics. They are not a replacement for a full intrusion detection system.
 
-Live Traffic Dashboard
+### 5. Traffic Statistics
+- Total packets captured.
+- Total data transferred.
+- Protocol distribution.
+- Top communicating IP addresses.
+- Inbound and outbound traffic statistics.
 
-Display total packets captured.
+### 6. Data Export and Logging
+- Export captured packets as PCAP files.
+- Record packet information in CSV files.
+- Export generated security alerts as CSV reports.
+- Analyze exported PCAP files using Wireshark.
 
-Track total captured bytes.
+## Technologies Used
 
-Calculate approximate packets per second.
+- **Python 3**
+- **Scapy** – Packet capture and analysis
+- **CSV** – Packet and alert logging
+- **Wireshark** – PCAP inspection and analysis
+- **Git and GitHub** – Version control
 
-Display protocol counts and percentage distribution.
+## Project Structure
 
-Show the latest 10 captured packets.
+```text
+Network-Sniffer/
+│
+├── main.py
+├── config.py
+├── requirements.txt
+├── README.md
+├── .gitignore
+│
+├── modules/
+│   ├── __init__.py
+│   ├── alert_engine.py
+│   ├── csv_logger.py
+│   ├── dns_analyzer.py
+│   ├── packet_analyzer.py
+│   ├── packet_capture.py
+│   ├── protocol_detector.py
+│   └── traffic_statistics.py
+│
+├── captures/
+└── logs/
+```
 
-Refresh the terminal dashboard automatically.
+Capture and log directories are generated locally and excluded from GitHub.
 
-DNS Analyzer
+## Installation
 
-Identify DNS queries and responses over UDP.
+### 1. Clone the repository
 
-Display queried domain names.
+```bash
+git clone https://github.com/Xavier0305/Python-Network-Sniffer.git
+cd Python-Network-Sniffer
+```
 
-Inspect DNS answer records, including A, AAAA, and CNAME records.
+### 2. Create a virtual environment
 
-🛠️ Technologies Used
+```bash
+python3 -m venv venv
+```
 
-Python 3 — Programming language
+### 3. Activate the environment
 
-Scapy — Packet capture and analysis
+```bash
+source venv/bin/activate
+```
 
-Rich — Live terminal dashboard
+### 4. Install dependencies
 
-Kali Linux — Cybersecurity testing environment
+```bash
+pip install -r requirements.txt
+```
 
-UTM — Virtualization environment
+## Configuration
 
-Requirements
+Open `config.py` and configure:
 
-Python 3
+- `NETWORK_INTERFACE` – Network interface to monitor.
+- `LOCAL_IP` – Local device IP address.
+- `PACKET_COUNT` – Number of packets to capture (`0` means unlimited).
+- CSV logging and PCAP export settings.
+- Log and capture directories.
 
-Kali Linux or another compatible Linux environment
+Make sure the interface and local IP address match your current network configuration.
 
-Administrator/root privileges for packet capture
+## Usage
 
-A working network connection
+Start packet capture and monitoring:
 
-Installation
+```bash
+sudo ./venv/bin/python main.py
+```
 
+Press `CTRL + C` to stop capturing.
 
-▶️ Usage
+The application displays packet information and generated alerts in the terminal. At the end of capture, it exports available PCAP data, packet logs, and security alert reports.
 
-1. Basic Packet Sniffer
+## Testing
 
-Run:
+Generate ordinary network traffic by browsing websites or using commands such as:
 
-sudo python3 sniffer.py
-
-The program displays captured packets with timestamps, protocols, source and destination addresses, and packet sizes.
-
-2. Live Traffic Dashboard
-
-Run:
-
-sudo python3 dashboard.py
-
-The dashboard displays protocol statistics, total captured bytes, packet rates, and recent packet activity.
-
-3. DNS Analyzer
-
-If you have saved the DNS analyzer version separately as dns_sniffer.py, run:
-
-sudo python3 dns_sniffer.py
-
-It displays DNS queries and responses using UDP port 53. This version does not cover every DNS transport, including DNS over HTTPS.
-
-Press Ctrl + C to stop a running capture.
-
-🧪 Testing
-
-Generate test traffic from another terminal:
-
+```bash
 ping -c 4 1.1.1.1
+```
 
 Generate DNS traffic:
 
+```bash
 nslookup example.com
+```
 
-Generate HTTP/HTTPS connection traffic:
+Generate HTTPS traffic:
 
+```bash
 curl -I https://example.com
+```
 
-Observe the captured packets or updated dashboard in the terminal running the sniffer.
+Observe the packets captured by the application.
 
-Actual results depend on network connectivity, DNS configuration, virtual network settings, and the interface being monitored.
+Actual results depend on network connectivity, interface configuration, and the traffic visible to the capture interface.
 
-📂 Project Structure
+## Limitations
 
-python-network-sniffer/
-├── sniffer.py
-├── dashboard.py
-├── dns_sniffer.py
-├── README.md
-└── .gitignore
+- Encrypted TLS and QUIC payloads cannot generally be read as application plaintext.
+- Protocol identification relies on packet metadata, ports, and available signatures.
+- Security alerts use basic heuristics and may produce false positives or miss threats.
+- Packet visibility depends on the network interface and capture permissions.
+- The configured local IP address may need updating when the network changes.
 
-Note: dns_sniffer.py is optional. Include it only if you have saved the DNS analyzer as a separate file. Adjust the file structure to match the files actually present in your repository.
-
-🔐 Security and Ethical Use
+## Security and Ethical Use
 
 This project is intended for educational purposes and authorized network monitoring.
 
-Capture traffic only on systems and networks you own or have permission to monitor.
+- Monitor only networks and devices you own or have permission to inspect.
+- Avoid collecting or publishing private packet payloads.
+- Never upload credentials, sensitive logs, or private packet captures to GitHub.
 
-Avoid collecting or publishing private packet payloads or sensitive network data.
+## Learning Objectives
 
-Do not upload credentials, API keys, private certificates, or sensitive packet captures to GitHub.
+- Understand packet structures and network protocols.
+- Learn how data travels across networks.
+- Gain practical experience with Python and Scapy.
+- Analyze DNS, TCP, UDP, and other network traffic.
+- Develop basic network security monitoring and detection capabilities.
 
-🎯 Learning Objectives
+---
+
+**Author:** Xavier0305
+
+**Repository:** https://github.com/Xavier0305/Python-Network-Sniffer
