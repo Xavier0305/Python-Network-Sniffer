@@ -1,0 +1,6 @@
+colorama==0.4.6
+markdown-it-py==4.3.0
+mdurl==0.1.2
+Pygments==2.21.0
+rich==15.0.0
+scapy==2.8.0
